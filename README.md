@@ -233,13 +233,17 @@ Screenshots/
 
 ---
 
-# 👨‍💻 Developer
+# 👥 Team
 
-**Satyajeet Roy Chaudhary**
+Built as a 5-member team project, B.Tech Computer Science Engineering, Lovely Professional University.
 
-Bachelor of Technology (Computer Science Engineering)
-
-Lovely Professional University
+| Name | Role |
+|---|---|
+| **Satyajeet Roy Chaudhary** | Lead Developer: frontend, Supabase backend, Dijkstra routing engine |
+| Aditya Kumar | Team Member |
+| Ajad Bharti | Team Member |
+| Raj Patel | Team Member |
+| Rohit Kumar | Team Member |
 
 ---
 
