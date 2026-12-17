@@ -34,7 +34,7 @@ export type TriageResult = z.infer<typeof TriageSchema>;
  */
 export const runAiTriage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => TriageInput.parse(d))
+  .validator((d: unknown) => TriageInput.parse(d))
   .handler(async ({ data }): Promise<TriageResult> => {
     const key = process.env.GEMINI_API_KEY;
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
