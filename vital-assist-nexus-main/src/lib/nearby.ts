@@ -103,7 +103,6 @@ function addressOf(t: Record<string, string>) {
 
 export function parseOverpass(json: { elements?: OsmElement[] }, originLat: number, originLng: number): Facility[] {
   const out: Facility[] = [];
-  const seen = new Set<string>();
   for (const el of json.elements ?? []) {
     const t = el.tags ?? {};
     const kind = kindOf(t);
@@ -112,9 +111,6 @@ export function parseOverpass(json: { elements?: OsmElement[] }, originLat: numb
     if (!kind || lat == null || lng == null) continue;
     const name = t["name:en"] || t.name || t.operator;
     if (!name) continue; // unnamed points are not useful in an emergency list
-    const key = `${name.toLowerCase()}|${lat.toFixed(3)}|${lng.toFixed(3)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
     out.push({
       id: `osm-${el.type}-${el.id}`,
       name,
@@ -130,7 +126,7 @@ export function parseOverpass(json: { elements?: OsmElement[] }, originLat: numb
       source: "osm",
     });
   }
-  return out.sort((a, b) => a.distanceKm - b.distanceKm);
+  return dedupe(out);
 }
 
 async function withTimeout(url: string, init: RequestInit, ms: number) {
@@ -171,43 +167,69 @@ async function overpassFirstSuccess(lat: number, lng: number, radiusKm: number, 
   }
 }
 
-const PHOTON_TAGS: Array<{ tag: string; kind: FacilityKind }> = [
-  { tag: "amenity:hospital", kind: "hospital" },
-  { tag: "healthcare:hospital", kind: "hospital" },
-  { tag: "amenity:clinic", kind: "clinic" },
-  { tag: "healthcare:clinic", kind: "clinic" },
-  { tag: "healthcare:blood_bank", kind: "blood_bank" },
-  { tag: "healthcare:blood_donation", kind: "blood_bank" },
-  { tag: "amenity:pharmacy", kind: "pharmacy" },
+// Photon ORs repeated osm_tag filters, so two requests cover every facility type.
+const PHOTON_GROUPS: string[][] = [
+  ["amenity:hospital", "healthcare:hospital", "healthcare:blood_bank", "healthcare:blood_donation"],
+  ["amenity:clinic", "healthcare:clinic", "amenity:doctors", "amenity:pharmacy"],
 ];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function photonKind(key: string, value: string): FacilityKind | null {
+  return kindOf({ [key]: value });
+}
 
 /** Backup source: Photon's reverse search filtered by OSM tag (independent of Overpass). */
 async function photonNearby(lat: number, lng: number, radiusKm: number, headers: Record<string, string>) {
   type PF = { geometry: { coordinates: [number, number] }; properties: Record<string, string | number> };
-  const results = await Promise.allSettled(PHOTON_TAGS.map(async ({ tag, kind }) => {
-    const url = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&radius=${radiusKm}&limit=50&lang=en&osm_tag=${encodeURIComponent(tag)}`;
-    const res = await withTimeout(url, { headers }, 9000);
-    if (!res.ok) throw new Error(`Photon ${res.status}`);
-    const json = (await res.json()) as { features?: PF[] };
-    return (json.features ?? []).map((f) => ({ f, kind }));
-  }));
-  const ok = results.filter((r): r is PromiseFulfilledResult<Array<{ f: PF; kind: FacilityKind }>> => r.status === "fulfilled");
-  if (!ok.length) throw new Error("Photon unavailable");
-  const seen = new Set<string>();
+  const features: PF[] = [];
+  const errors: string[] = [];
+  for (const group of PHOTON_GROUPS) {
+    const url = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&radius=${radiusKm}&limit=50&lang=en&`
+      + group.map((t) => `osm_tag=${encodeURIComponent(t)}`).join("&");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await withTimeout(url, { headers }, 9000);
+        if (res.status === 429 && attempt === 0) { await sleep(1200); continue; }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        features.push(...(((await res.json()) as { features?: PF[] }).features ?? []));
+        break;
+      } catch (e) {
+        if (attempt === 1) errors.push(e instanceof Error ? e.message : String(e));
+        else await sleep(600);
+      }
+    }
+  }
+  if (!features.length && errors.length) throw new Error("Photon failed — " + errors.join(" | "));
   const out: Facility[] = [];
-  for (const { f, kind } of ok.flatMap((r) => r.value)) {
+  for (const f of features) {
     const p = f.properties;
     const name = p.name ? String(p.name) : "";
+    const kind = photonKind(String(p.osm_key ?? ""), String(p.osm_value ?? ""));
+    if (!name || !kind) continue;
     const [fLng, fLat] = f.geometry.coordinates;
-    const id = `osm-${p.osm_type}-${p.osm_id}`;
-    if (!name || seen.has(id)) continue;
-    seen.add(id);
     const d = haversineKm(lat, lng, fLat, fLng);
     if (d > radiusKm) continue;
     const address = [p.housenumber, p.street, p.district ?? p.locality, p.city, p.postcode].filter(Boolean).join(", ") || undefined;
-    out.push({ id, name, kind, lat: fLat, lng: fLng, distanceKm: d, address, source: "osm" });
+    out.push({ id: `osm-${p.osm_type}-${p.osm_id}`, name, kind, lat: fLat, lng: fLng, distanceKm: d, address, source: "osm" });
   }
-  return out.sort((a, b) => a.distanceKm - b.distanceKm);
+  return dedupe(out);
+}
+
+const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Merge entries that are the same place mapped twice (same name, same type, within 250 m). */
+export function dedupe(list: Facility[]): Facility[] {
+  const kept: Facility[] = [];
+  for (const f of [...list].sort((a, b) => a.distanceKm - b.distanceKm)) {
+    const twin = kept.find((k) => k.kind === f.kind && normName(k.name) === normName(f.name) && haversineKm(k.lat, k.lng, f.lat, f.lng) < 0.25);
+    if (twin) {
+      twin.phone ??= f.phone; twin.address ??= f.address; twin.emergency ??= f.emergency; twin.website ??= f.website;
+      if (twin.name === twin.name.toLowerCase() && f.name !== f.name.toLowerCase()) twin.name = f.name;
+      continue;
+    }
+    kept.push({ ...f });
+  }
+  return kept;
 }
 
 /** Facilities near a point: Overpass (richest data: phones, 24x7 flags) with Photon as backup. */
