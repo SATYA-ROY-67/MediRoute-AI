@@ -146,22 +146,24 @@ async function withTimeout(url: string, init: RequestInit, ms: number) {
 /** Query Overpass, trying each public mirror in turn. */
 export async function fetchOsmFacilities(lat: number, lng: number, radiusKm: number, headers: Record<string, string> = {}) {
   const body = "data=" + encodeURIComponent(overpassQuery(lat, lng, radiusKm * 1000));
-  let lastError: unknown;
+  const errors: string[] = [];
   for (const endpoint of OVERPASS_ENDPOINTS) {
+    const host = new URL(endpoint).host;
     try {
       const res = await withTimeout(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", ...headers },
+        headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", ...headers },
         body,
       }, 14000);
-      if (!res.ok) { lastError = new Error(`${endpoint} → ${res.status}`); continue; }
-      const json = await res.json();
-      return parseOverpass(json, lat, lng);
+      if (!res.ok) { errors.push(`${host}: HTTP ${res.status}`); continue; }
+      const text = await res.text();
+      if (!text.trimStart().startsWith("{")) { errors.push(`${host}: non-JSON reply`); continue; }
+      return parseOverpass(JSON.parse(text), lat, lng);
     } catch (e) {
-      lastError = e;
+      errors.push(`${host}: ${e instanceof Error ? e.name + " " + e.message : String(e)}`);
     }
   }
-  throw lastError instanceof Error ? lastError : new Error("All map data servers are busy");
+  throw new Error("All map data servers failed — " + errors.join(" | "));
 }
 
 /** Place / PIN-code search, India only. Photon first, Nominatim as backup. */

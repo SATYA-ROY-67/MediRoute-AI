@@ -38,8 +38,9 @@ export const Route = createFileRoute("/api/nearby")({
           if (cache.size > 500) cache.delete(cache.keys().next().value as string);
           return json({ facilities: data, cached: false }, 200, 1800);
         } catch (e) {
-          console.error("[api/nearby]", e);
-          return json({ error: "Map data servers are busy. Try again in a moment." }, 502);
+          const detail = e instanceof Error ? e.message : String(e);
+          console.error("[api/nearby]", detail);
+          return json({ error: "Map data servers are busy. Try again in a moment.", detail }, 502);
         }
       },
     },
