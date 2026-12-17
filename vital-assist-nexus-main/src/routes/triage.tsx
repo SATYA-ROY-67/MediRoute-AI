@@ -84,7 +84,7 @@ function TriagePage() {
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-primary text-primary-foreground"><Brain className="h-5 w-5"/></div>
               <div>
                 <h1 className="font-display text-3xl font-bold tracking-tight">AI Triage</h1>
-                <p className="text-sm text-muted-foreground">Clinical decision support powered by Lovable AI.</p>
+                <p className="text-sm text-muted-foreground">Clinical decision support powered by Google Gemini.</p>
               </div>
             </div>
           </div>

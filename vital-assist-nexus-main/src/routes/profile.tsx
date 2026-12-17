@@ -1,3 +1,4 @@
+import { RequestAccessCard } from "@/components/auth/RequestAccessCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
@@ -183,6 +184,7 @@ function ProfilePage() {
             </Card>
           </div>
         )}
+        <RequestAccessCard />
       </PageTransition>
     </DashboardShell>
   );

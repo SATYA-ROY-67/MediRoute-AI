@@ -1,11 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import type { User, Role } from "@/types/models";
 
 /**
- * MediRoute auth — powered by Lovable Cloud (Supabase under the hood).
+ * MediRoute auth — Supabase Auth (email/password + Google OAuth).
  * Keeps the previous `useAuth()` shape so existing consumers don't break,
  * but every value is now backed by a real session, database profile, and
  * the `user_roles` table.
@@ -47,10 +46,13 @@ async function loadUserFromSession(session: Session): Promise<User> {
   // Fetch profile + role in parallel (RLS scopes to auth.uid())
   const [{ data: profile }, { data: roleRow }] = await Promise.all([
     supabase.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
-    supabase.from("user_roles").select("role").eq("user_id", uid).limit(1).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", uid),
   ]);
 
-  const role = toUiRole(roleRow?.role);
+  // A user can hold more than one role row; always open the most privileged dashboard.
+  const RANK = ["admin", "hospital", "ambulance", "blood_bank", "patient"];
+  const best = (roleRow ?? []).map((r) => r.role as string).sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0];
+  const role = toUiRole(best);
   return {
     id: uid,
     name: profile?.full_name || session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "MediRoute user",
@@ -137,10 +139,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithGoogle = async () => {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: typeof window !== "undefined" ? window.location.origin : undefined,
+    // Supabase redirects to Google, then back to /dashboard, which routes the user to their role home.
+    const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/dashboard` : undefined;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo, queryParams: { prompt: "select_account" } },
     });
-    if (result.error) throw result.error;
+    if (error) throw error;
   };
 
   const resetPassword = async (email: string) => {

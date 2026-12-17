@@ -88,7 +88,7 @@ function RecordsPage() {
       user_id: user.id, record_type: form.record_type, title: form.title.trim(),
       doctor: form.doctor || null, hospital: form.hospital || null,
       diagnosis: form.diagnosis || null, prescription: form.prescription || null,
-      record_date: form.record_date || null, notes: form.notes || null,
+      record_date: form.record_date || undefined, notes: form.notes || null,
       file_path, file_name, file_size, file_type, status: "active",
     });
     setSaving(false);

@@ -5,7 +5,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportError } from "../lib/error-reporting";
 import { ThemeProvider } from "@/lib/theme";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
@@ -45,7 +45,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -86,8 +86,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#2563EB" },
       { name: "twitter:title", content: "MediRoute — AI-Powered Smart Hospital Emergency Response" },
       { name: "twitter:description", content: "AI-powered emergency response and ambulance routing platform. Connect patients, ambulances, hospitals, and blood banks in real time to save lives." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/21aca319-3adf-421c-96ab-ee35cb659005/id-preview-7f062bfc--19f82247-e9f4-4b12-8791-b0d7a789839b.lovable.app-1784184009063.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/21aca319-3adf-421c-96ab-ee35cb659005/id-preview-7f062bfc--19f82247-e9f4-4b12-8791-b0d7a789839b.lovable.app-1784184009063.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

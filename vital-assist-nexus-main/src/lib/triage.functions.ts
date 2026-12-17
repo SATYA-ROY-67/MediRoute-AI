@@ -28,7 +28,7 @@ const TriageSchema = z.object({
 export type TriageResult = z.infer<typeof TriageSchema>;
 
 /**
- * AI Triage via Lovable AI Gateway (Gemini 2.5 Flash by default).
+ * AI Triage via the Google Gemini API (model set by GEMINI_MODEL, default gemini-2.5-flash).
  * Falls back to a deterministic rule-based scorer if the gateway is unavailable
  * — so the feature never breaks in front of an evaluator.
  */
@@ -36,7 +36,8 @@ export const runAiTriage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => TriageInput.parse(d))
   .handler(async ({ data }): Promise<TriageResult> => {
-    const key = process.env.LOVABLE_API_KEY;
+    const key = process.env.GEMINI_API_KEY;
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     // Deterministic fallback (used when no key or gateway fails)
     const fallback = (): TriageResult => {
       let score = 15;
@@ -91,24 +92,28 @@ Respond with JSON matching this exact schema:
 }`;
 
     try {
-      const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: "google/gemini-2.5-flash",
-          messages: [
-            { role: "system", content: "You are a clinical triage assistant. Respond ONLY with the JSON object requested — no prose, no markdown fences." },
-            { role: "user", content: prompt },
-          ],
-          response_format: { type: "json_object" },
-        }),
-      });
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: "You are a clinical triage assistant. Respond ONLY with the JSON object requested — no prose, no markdown fences." }],
+            },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+          }),
+        },
+      );
       if (!res.ok) {
-        console.error("[triage] gateway error", res.status, await res.text());
+        console.error("[triage] Gemini API error", res.status, await res.text());
         return fallback();
       }
-      const json = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
-      const text = json.choices?.[0]?.message?.content?.trim() ?? "";
+      const json = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim() ?? "";
       const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
       const parsed = TriageSchema.parse(JSON.parse(cleaned));
       return parsed;

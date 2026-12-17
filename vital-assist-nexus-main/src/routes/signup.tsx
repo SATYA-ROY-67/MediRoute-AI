@@ -49,10 +49,15 @@ function SignupPage() {
     try {
       const u = await registerUser(d.name, d.email, d.password, role);
       if (u.id && u.verified) {
-        toast.success(`Welcome, ${u.name}`);
+        toast.success(role === "patient" ? `Welcome, ${u.name}` : `Welcome, ${u.name} — your ${role.replace("-", " ")} access request is pending admin approval.`);
         navigate({ to: roleHome(u.role) });
       } else {
-        toast.success("Account created — check your email to verify.", { duration: 6000 });
+        toast.success(
+          role === "patient"
+            ? "Account created — check your email to verify."
+            : "Account created — verify your email. Your staff access request is now waiting for admin approval.",
+          { duration: 7000 },
+        );
         navigate({ to: "/login" });
       }
     } catch (e: unknown) {

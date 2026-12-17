@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { fmtRelative } from "@/lib/db-helpers";
+import { RoleRequestsPanel } from "@/components/admin/RoleRequestsPanel";
 
 export const Route = createFileRoute("/dashboard/admin")({
   head: () => ({ meta: [{ title: "Admin Dashboard — MediRoute" }] }),
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/dashboard/admin")({
 function AdminDashboard() {
   const [counts, setCounts] = useState({ users: 0, hospitals: 0, blood_banks: 0, active_sos: 0, total_sos: 0, blood_requests: 0, appointments: 0, triage: 0 });
   const [recentUsers, setRecentUsers] = useState<Array<{ user_id: string; full_name: string|null; email: string|null; created_at: string; provider: string|null }>>([]);
-  const [recentSos, setRecentSos] = useState<Array<{ id: string; priority: string; reason: string; status: string; created_at: string }>>([]);
+  const [recentSos, setRecentSos] = useState<Array<{ id: string; priority: string; reason: string | null; status: string; created_at: string }>>([]);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -84,6 +85,8 @@ function AdminDashboard() {
           <StatCard label="Appointments" value={counts.appointments} icon={Activity} accent="primary" />
           <StatCard label="AI triage runs" value={counts.triage} icon={Activity} accent="success" />
         </div>
+
+        <RoleRequestsPanel />
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <ResponseChart title="Emergency response times (mock trend)" />
@@ -149,7 +152,7 @@ function AdminDashboard() {
           {[
             { t: "Database", s: "Operational", c: "success" },
             { t: "Realtime Bus", s: "Operational", c: "success" },
-            { t: "AI Gateway", s: "Operational", c: "success" },
+            { t: "Gemini AI", s: "Operational", c: "success" },
           ].map((x) => (
             <Card key={x.t} className="p-5">
               <div className="flex items-start justify-between">

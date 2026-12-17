@@ -134,6 +134,7 @@ export type Database = {
           critical_requests: number | null
           id: string
           inventory: Json | null
+          is_sample: boolean
           lat: number | null
           lng: number | null
           name: string
@@ -146,6 +147,7 @@ export type Database = {
           critical_requests?: number | null
           id?: string
           inventory?: Json | null
+          is_sample?: boolean
           lat?: number | null
           lng?: number | null
           name: string
@@ -158,6 +160,7 @@ export type Database = {
           critical_requests?: number | null
           id?: string
           inventory?: Json | null
+          is_sample?: boolean
           lat?: number | null
           lng?: number | null
           name?: string
@@ -259,6 +262,7 @@ export type Database = {
           icu_beds_free: number | null
           icu_beds_total: number | null
           id: string
+          is_sample: boolean
           lat: number | null
           lng: number | null
           name: string
@@ -278,6 +282,7 @@ export type Database = {
           icu_beds_free?: number | null
           icu_beds_total?: number | null
           id?: string
+          is_sample?: boolean
           lat?: number | null
           lng?: number | null
           name: string
@@ -297,6 +302,7 @@ export type Database = {
           icu_beds_free?: number | null
           icu_beds_total?: number | null
           id?: string
+          is_sample?: boolean
           lat?: number | null
           lng?: number | null
           name?: string
@@ -412,6 +418,8 @@ export type Database = {
           height_cm: number | null
           id: string
           insurance: Json | null
+          org_id: string | null
+          org_type: string | null
           last_login: string | null
           phone: string | null
           provider: string | null
@@ -433,6 +441,8 @@ export type Database = {
           height_cm?: number | null
           id?: string
           insurance?: Json | null
+          org_id?: string | null
+          org_type?: string | null
           last_login?: string | null
           phone?: string | null
           provider?: string | null
@@ -454,12 +464,59 @@ export type Database = {
           height_cm?: number | null
           id?: string
           insurance?: Json | null
+          org_id?: string | null
+          org_type?: string | null
           last_login?: string | null
           phone?: string | null
           provider?: string | null
           updated_at?: string
           user_id?: string
           weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      role_requests: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          org_id: string | null
+          organization_name: string | null
+          requested_role: Database["public"]["Enums"]["app_role"]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          org_id?: string | null
+          organization_name?: string | null
+          requested_role: Database["public"]["Enums"]["app_role"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          org_id?: string | null
+          organization_name?: string | null
+          requested_role?: Database["public"]["Enums"]["app_role"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -627,6 +684,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_any_role: {
+        Args: {
+          _roles: Database["public"]["Enums"]["app_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
