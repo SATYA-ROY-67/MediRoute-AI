@@ -143,27 +143,84 @@ async function withTimeout(url: string, init: RequestInit, ms: number) {
   }
 }
 
-/** Query Overpass, trying each public mirror in turn. */
-export async function fetchOsmFacilities(lat: number, lng: number, radiusKm: number, headers: Record<string, string> = {}) {
+/** Query all Overpass mirrors at once and take the first good answer. */
+async function overpassFirstSuccess(lat: number, lng: number, radiusKm: number, headers: Record<string, string>) {
   const body = "data=" + encodeURIComponent(overpassQuery(lat, lng, radiusKm * 1000));
   const errors: string[] = [];
-  for (const endpoint of OVERPASS_ENDPOINTS) {
+  const attempts = OVERPASS_ENDPOINTS.map(async (endpoint) => {
     const host = new URL(endpoint).host;
     try {
       const res = await withTimeout(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", ...headers },
         body,
-      }, 14000);
-      if (!res.ok) { errors.push(`${host}: HTTP ${res.status}`); continue; }
+      }, 9000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
-      if (!text.trimStart().startsWith("{")) { errors.push(`${host}: non-JSON reply`); continue; }
+      if (!text.trimStart().startsWith("{")) throw new Error("non-JSON reply");
       return parseOverpass(JSON.parse(text), lat, lng);
     } catch (e) {
-      errors.push(`${host}: ${e instanceof Error ? e.name + " " + e.message : String(e)}`);
+      errors.push(`${host}: ${e instanceof Error ? e.message : String(e)}`);
+      throw e;
+    }
+  });
+  try {
+    return await Promise.any(attempts);
+  } catch {
+    throw new Error("Overpass mirrors failed — " + errors.join(" | "));
+  }
+}
+
+const PHOTON_TAGS: Array<{ tag: string; kind: FacilityKind }> = [
+  { tag: "amenity:hospital", kind: "hospital" },
+  { tag: "healthcare:hospital", kind: "hospital" },
+  { tag: "amenity:clinic", kind: "clinic" },
+  { tag: "healthcare:clinic", kind: "clinic" },
+  { tag: "healthcare:blood_bank", kind: "blood_bank" },
+  { tag: "healthcare:blood_donation", kind: "blood_bank" },
+  { tag: "amenity:pharmacy", kind: "pharmacy" },
+];
+
+/** Backup source: Photon's reverse search filtered by OSM tag (independent of Overpass). */
+async function photonNearby(lat: number, lng: number, radiusKm: number, headers: Record<string, string>) {
+  type PF = { geometry: { coordinates: [number, number] }; properties: Record<string, string | number> };
+  const results = await Promise.allSettled(PHOTON_TAGS.map(async ({ tag, kind }) => {
+    const url = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&radius=${radiusKm}&limit=50&lang=en&osm_tag=${encodeURIComponent(tag)}`;
+    const res = await withTimeout(url, { headers }, 9000);
+    if (!res.ok) throw new Error(`Photon ${res.status}`);
+    const json = (await res.json()) as { features?: PF[] };
+    return (json.features ?? []).map((f) => ({ f, kind }));
+  }));
+  const ok = results.filter((r): r is PromiseFulfilledResult<Array<{ f: PF; kind: FacilityKind }>> => r.status === "fulfilled");
+  if (!ok.length) throw new Error("Photon unavailable");
+  const seen = new Set<string>();
+  const out: Facility[] = [];
+  for (const { f, kind } of ok.flatMap((r) => r.value)) {
+    const p = f.properties;
+    const name = p.name ? String(p.name) : "";
+    const [fLng, fLat] = f.geometry.coordinates;
+    const id = `osm-${p.osm_type}-${p.osm_id}`;
+    if (!name || seen.has(id)) continue;
+    seen.add(id);
+    const d = haversineKm(lat, lng, fLat, fLng);
+    if (d > radiusKm) continue;
+    const address = [p.housenumber, p.street, p.district ?? p.locality, p.city, p.postcode].filter(Boolean).join(", ") || undefined;
+    out.push({ id, name, kind, lat: fLat, lng: fLng, distanceKm: d, address, source: "osm" });
+  }
+  return out.sort((a, b) => a.distanceKm - b.distanceKm);
+}
+
+/** Facilities near a point: Overpass (richest data: phones, 24x7 flags) with Photon as backup. */
+export async function fetchOsmFacilities(lat: number, lng: number, radiusKm: number, headers: Record<string, string> = {}) {
+  try {
+    return await overpassFirstSuccess(lat, lng, radiusKm, headers);
+  } catch (overpassErr) {
+    try {
+      return await photonNearby(lat, lng, radiusKm, headers);
+    } catch (photonErr) {
+      throw new Error(`${(overpassErr as Error).message} || ${(photonErr as Error).message}`);
     }
   }
-  throw new Error("All map data servers failed — " + errors.join(" | "));
 }
 
 /** Place / PIN-code search, India only. Photon first, Nominatim as backup. */
