@@ -8,6 +8,7 @@ import {
 export const siteNav = [
   { label: "Home", to: "/" as const },
   { label: "Features", to: "/features" as const },
+  { label: "Nearby Care", to: "/nearby" as const },
   { label: "About", to: "/about" as const },
   { label: "Contact", to: "/contact" as const },
 ];

@@ -20,6 +20,7 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as NearbyRouteImport } from './routes/nearby'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecordsRouteImport } from './routes/records'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -30,6 +31,8 @@ import { Route as SosHistoryRouteImport } from './routes/sos-history'
 import { Route as TriageRouteImport } from './routes/triage'
 import { Route as TriageHistoryRouteImport } from './routes/triage-history'
 import { Route as VerifyOtpRouteImport } from './routes/verify-otp'
+import { Route as ApiGeocodeRouteImport } from './routes/api/geocode'
+import { Route as ApiNearbyRouteImport } from './routes/api/nearby'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 import { Route as DashboardAmbulanceRouteImport } from './routes/dashboard.ambulance'
@@ -92,6 +95,11 @@ const MapRoute = MapRouteImport.update({
   path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NearbyRoute = NearbyRouteImport.update({
+  id: '/nearby',
+  path: '/nearby',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -142,6 +150,16 @@ const VerifyOtpRoute = VerifyOtpRouteImport.update({
   path: '/verify-otp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGeocodeRoute = ApiGeocodeRouteImport.update({
+  id: '/api/geocode',
+  path: '/api/geocode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNearbyRoute = ApiNearbyRouteImport.update({
+  id: '/api/nearby',
+  path: '/api/nearby',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
@@ -185,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/map': typeof MapRoute
+  '/nearby': typeof NearbyRoute
   '/profile': typeof ProfileRoute
   '/records': typeof RecordsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -195,6 +214,8 @@ export interface FileRoutesByFullPath {
   '/triage': typeof TriageRoute
   '/triage-history': typeof TriageHistoryRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/api/geocode': typeof ApiGeocodeRoute
+  '/api/nearby': typeof ApiNearbyRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/ambulance': typeof DashboardAmbulanceRoute
   '/dashboard/blood-bank': typeof DashboardBloodBankRoute
@@ -214,6 +235,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/map': typeof MapRoute
+  '/nearby': typeof NearbyRoute
   '/profile': typeof ProfileRoute
   '/records': typeof RecordsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -224,6 +246,8 @@ export interface FileRoutesByTo {
   '/triage': typeof TriageRoute
   '/triage-history': typeof TriageHistoryRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/api/geocode': typeof ApiGeocodeRoute
+  '/api/nearby': typeof ApiNearbyRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/ambulance': typeof DashboardAmbulanceRoute
   '/dashboard/blood-bank': typeof DashboardBloodBankRoute
@@ -244,6 +268,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/map': typeof MapRoute
+  '/nearby': typeof NearbyRoute
   '/profile': typeof ProfileRoute
   '/records': typeof RecordsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -254,6 +279,8 @@ export interface FileRoutesById {
   '/triage': typeof TriageRoute
   '/triage-history': typeof TriageHistoryRoute
   '/verify-otp': typeof VerifyOtpRoute
+  '/api/geocode': typeof ApiGeocodeRoute
+  '/api/nearby': typeof ApiNearbyRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/ambulance': typeof DashboardAmbulanceRoute
   '/dashboard/blood-bank': typeof DashboardBloodBankRoute
@@ -275,6 +302,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/map'
+    | '/nearby'
     | '/profile'
     | '/records'
     | '/reset-password'
@@ -285,6 +313,8 @@ export interface FileRouteTypes {
     | '/triage'
     | '/triage-history'
     | '/verify-otp'
+    | '/api/geocode'
+    | '/api/nearby'
     | '/dashboard/admin'
     | '/dashboard/ambulance'
     | '/dashboard/blood-bank'
@@ -304,6 +334,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/map'
+    | '/nearby'
     | '/profile'
     | '/records'
     | '/reset-password'
@@ -314,6 +345,8 @@ export interface FileRouteTypes {
     | '/triage'
     | '/triage-history'
     | '/verify-otp'
+    | '/api/geocode'
+    | '/api/nearby'
     | '/dashboard/admin'
     | '/dashboard/ambulance'
     | '/dashboard/blood-bank'
@@ -333,6 +366,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/map'
+    | '/nearby'
     | '/profile'
     | '/records'
     | '/reset-password'
@@ -343,6 +377,8 @@ export interface FileRouteTypes {
     | '/triage'
     | '/triage-history'
     | '/verify-otp'
+    | '/api/geocode'
+    | '/api/nearby'
     | '/dashboard/admin'
     | '/dashboard/ambulance'
     | '/dashboard/blood-bank'
@@ -363,6 +399,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MapRoute: typeof MapRoute
+  NearbyRoute: typeof NearbyRoute
   ProfileRoute: typeof ProfileRoute
   RecordsRoute: typeof RecordsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -373,6 +410,8 @@ export interface RootRouteChildren {
   TriageRoute: typeof TriageRoute
   TriageHistoryRoute: typeof TriageHistoryRoute
   VerifyOtpRoute: typeof VerifyOtpRoute
+  ApiGeocodeRoute: typeof ApiGeocodeRoute
+  ApiNearbyRoute: typeof ApiNearbyRoute
   DashboardAdminRoute: typeof DashboardAdminRoute
   DashboardAmbulanceRoute: typeof DashboardAmbulanceRoute
   DashboardBloodBankRoute: typeof DashboardBloodBankRoute
@@ -460,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nearby': {
+      id: '/nearby'
+      path: '/nearby'
+      fullPath: '/nearby'
+      preLoaderRoute: typeof NearbyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -530,6 +576,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyOtpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/geocode': {
+      id: '/api/geocode'
+      path: '/api/geocode'
+      fullPath: '/api/geocode'
+      preLoaderRoute: typeof ApiGeocodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/nearby': {
+      id: '/api/nearby'
+      path: '/api/nearby'
+      fullPath: '/api/nearby'
+      preLoaderRoute: typeof ApiNearbyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/dashboard'
@@ -587,6 +647,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MapRoute: MapRoute,
+  NearbyRoute: NearbyRoute,
   ProfileRoute: ProfileRoute,
   RecordsRoute: RecordsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -597,6 +658,8 @@ const rootRouteChildren: RootRouteChildren = {
   TriageRoute: TriageRoute,
   TriageHistoryRoute: TriageHistoryRoute,
   VerifyOtpRoute: VerifyOtpRoute,
+  ApiGeocodeRoute: ApiGeocodeRoute,
+  ApiNearbyRoute: ApiNearbyRoute,
   DashboardAdminRoute: DashboardAdminRoute,
   DashboardAmbulanceRoute: DashboardAmbulanceRoute,
   DashboardBloodBankRoute: DashboardBloodBankRoute,
