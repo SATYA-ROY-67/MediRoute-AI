@@ -110,7 +110,7 @@ export function parseOverpass(json: { elements?: OsmElement[] }, originLat: numb
     const lng = el.lon ?? el.center?.lon;
     if (!kind || lat == null || lng == null) continue;
     const name = t["name:en"] || t.name || t.operator;
-    if (!name) continue; // unnamed points are not useful in an emergency list
+    if (!name || isVeterinary(name) || t.healthcare === "veterinary") continue; // unnamed or animal care: skip
     out.push({
       id: `osm-${el.type}-${el.id}`,
       name,
@@ -205,7 +205,7 @@ async function photonNearby(lat: number, lng: number, radiusKm: number, headers:
     const p = f.properties;
     const name = p.name ? String(p.name) : "";
     const kind = photonKind(String(p.osm_key ?? ""), String(p.osm_value ?? ""));
-    if (!name || !kind) continue;
+    if (!name || !kind || isVeterinary(name)) continue;
     const [fLng, fLat] = f.geometry.coordinates;
     const d = haversineKm(lat, lng, fLat, fLng);
     if (d > radiusKm) continue;
@@ -214,6 +214,9 @@ async function photonNearby(lat: number, lng: number, radiusKm: number, headers:
   }
   return dedupe(out);
 }
+
+/** Animal hospitals are tagged like human ones in OSM; keep them out of an emergency list. */
+export const isVeterinary = (name: string) => /veterinar|\bvet\b|\bpet\b|animal|pashu/i.test(name);
 
 const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
