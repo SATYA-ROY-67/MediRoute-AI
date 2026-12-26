@@ -38,7 +38,7 @@ export function AuthShell({
         <div className="absolute inset-0 grid-bg opacity-20" />
         <div className="relative flex h-full flex-col justify-between p-12 text-primary-foreground">
           <div className="flex items-center gap-2 text-sm font-medium opacity-90">
-            <ShieldCheck className="h-4 w-4" /> HIPAA-grade security, end-to-end encryption
+            <ShieldCheck className="h-4 w-4" /> Role-based access, encrypted connections
           </div>
 
           <div className="space-y-6">
@@ -54,9 +54,9 @@ export function AuthShell({
 
             <div className="grid grid-cols-3 gap-4">
               {[
-                { icon: Zap, label: "AI Routing", val: "-42%" },
-                { icon: HeartPulse, label: "Response", val: "3.1min" },
-                { icon: Activity, label: "Uptime", val: "99.98%" },
+                { icon: Zap, label: "Route finding", val: "Dijkstra" },
+                { icon: HeartPulse, label: "Emergency requests", val: "SOS" },
+                { icon: Activity, label: "Role dashboards", val: "5" },
               ].map((s, i) => (
                 <motion.div
                   key={i}
@@ -74,7 +74,7 @@ export function AuthShell({
           </div>
 
           <div className="text-xs opacity-75">
-            "MediRoute reduced our emergency triage time by nearly half." — Dr. R. Sharma, AIIMS
+            MediRoute connects patients, hospitals, ambulances and blood banks in one place.
           </div>
         </div>
         <div className="pointer-events-none absolute -bottom-20 -right-20 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
