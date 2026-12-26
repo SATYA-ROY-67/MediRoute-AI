@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Mail, Lock, User as UserIcon, ArrowRight, Building2, Ambulance, Droplet, ShieldCheck } from "lucide-react";
@@ -41,8 +41,9 @@ function SignupPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const { register: registerUser, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
-  const { register, handleSubmit, formState: { isSubmitting, errors } } = useForm<FormValues>({
+  const { register, control, handleSubmit, formState: { isSubmitting, errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
+    defaultValues: { name: "", email: "", password: "", terms: false },
   });
 
   const onSubmit = async (d: FormValues) => {
@@ -127,7 +128,16 @@ function SignupPage() {
           {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
         </div>
         <div className="flex items-start gap-2">
-          <Checkbox id="terms" {...register("terms")} className="mt-0.5" />
+          <Controller
+            control={control}
+            name="terms"
+            render={({ field }) => (
+              <Checkbox
+                id="terms" ref={field.ref} name={field.name} className="mt-0.5"
+                checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} onBlur={field.onBlur}
+              />
+            )}
+          />
           <Label htmlFor="terms" className="text-sm font-normal text-muted-foreground">
             I agree to the <a className="text-primary underline">Terms</a> and <a className="text-primary underline">Privacy Policy</a>.
           </Label>

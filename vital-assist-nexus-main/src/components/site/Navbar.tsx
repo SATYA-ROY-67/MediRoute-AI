@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X, Siren } from "lucide-react";
+import { Menu, X, Siren, User as UserIcon } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { siteNav } from "@/constants/nav";
+import { useAuth, roleHome } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -50,12 +52,20 @@ export function Navbar() {
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link to="/login">Login</Link>
-            </Button>
-            <Button asChild size="sm" className="hidden bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-95 sm:inline-flex">
-              <Link to="/signup">Get Started</Link>
-            </Button>
+            {user ? (
+              <Button asChild size="sm" className="hidden bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-95 sm:inline-flex">
+                <Link to={roleHome(user.role)}><UserIcon className="mr-1 h-4 w-4" /><span className="max-w-32 truncate">{user.name}</span></Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                  <Link to="/login">Login</Link>
+                </Button>
+                <Button asChild size="sm" className="hidden bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-95 sm:inline-flex">
+                  <Link to="/signup">Get Started</Link>
+                </Button>
+              </>
+            )}
             <Button
               asChild
               size="sm"
@@ -97,6 +107,11 @@ export function Navbar() {
                     {item.label}
                   </Link>
                 ))}
+                {user ? (
+                  <Button asChild size="sm" className="mt-2 bg-gradient-primary text-primary-foreground">
+                    <Link to={roleHome(user.role)} onClick={() => setOpen(false)}><UserIcon className="mr-1 h-4 w-4" />{user.name}</Link>
+                  </Button>
+                ) : (
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <Button asChild variant="outline" size="sm">
                     <Link to="/login" onClick={() => setOpen(false)}>Login</Link>
@@ -105,6 +120,7 @@ export function Navbar() {
                     <Link to="/signup" onClick={() => setOpen(false)}>Sign Up</Link>
                   </Button>
                 </div>
+                )}
               </div>
             </motion.div>
           )}

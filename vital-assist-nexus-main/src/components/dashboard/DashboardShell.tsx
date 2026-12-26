@@ -81,7 +81,7 @@ export function DashboardShell({ role, children }: { role: DashboardRole; childr
                 <DropdownMenuContent align="end" className="w-52">
                   <DropdownMenuLabel>
                     <div className="text-xs font-normal text-muted-foreground">Signed in as</div>
-                    <div className="truncate text-sm font-semibold">{user?.email ?? "guest@mediroute.io"}</div>
+                    <div className="truncate text-sm font-semibold">{user?.email ?? "Not signed in"}</div>
                     <Badge variant="secondary" className="mt-1 text-[10px] capitalize">{meta.label}</Badge>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
@@ -156,8 +156,8 @@ function SidebarContent({
             <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
           </div>
           <div className="min-w-0 flex-1 text-xs">
-            <div className="font-semibold">System Online</div>
-            <div className="text-muted-foreground">All services operational</div>
+            <div className="font-semibold">MediRoute</div>
+            <div className="text-muted-foreground">In development</div>
           </div>
           <Badge variant="secondary" className="text-[10px]">v1.0</Badge>
         </div>

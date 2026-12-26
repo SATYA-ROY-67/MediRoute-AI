@@ -5,6 +5,7 @@ import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { SectionHeading } from "@/components/common";
 import { Card } from "@/components/ui/card";
+import { platformFacts } from "@/constants/facts";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -20,9 +21,9 @@ export const Route = createFileRoute("/about")({
 
 const values = [
   { icon: Heart, title: "Patient First", desc: "Every design decision optimizes for the person on the other side of the SOS button." },
-  { icon: Target, title: "Precision", desc: "Emergency care demands accuracy. Our models are audited by clinicians every quarter." },
-  { icon: Users, title: "Open Network", desc: "We integrate with existing hospital, ambulance, and government infrastructure." },
-  { icon: Award, title: "Trust", desc: "Enterprise-grade security, transparent AI, and a public reliability dashboard." },
+  { icon: Target, title: "Precision", desc: "Emergency care demands accuracy. Triage results are suggestions, never a replacement for a doctor." },
+  { icon: Users, title: "Open Network", desc: "Patients, hospitals, ambulances and blood banks each get their own dashboard on one platform." },
+  { icon: Award, title: "Trust", desc: "Role-based access, admin-approved staff accounts, and honest labels on sample data." },
 ];
 
 function AboutPage() {
@@ -40,7 +41,7 @@ function AboutPage() {
               We're building the <span className="gradient-text">emergency response</span> layer for healthcare.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-              Every year, avoidable delays in emergency care cost thousands of lives. MediRoute exists to remove those delays with intelligent coordination.
+              In an emergency, delays can cost lives. MediRoute exists to reduce them through better coordination.
             </p>
           </div>
         </section>
@@ -50,24 +51,19 @@ function AboutPage() {
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
               <h2 className="font-display text-3xl font-bold">Our Mission</h2>
               <p className="mt-4 text-muted-foreground">
-                Cut India's average emergency response time in half by 2028. We connect every actor in the emergency chain — patients, ambulances, hospitals, blood banks — into a single AI-orchestrated network.
+                To make emergency care easier to reach and coordinate. MediRoute brings patients, ambulances, hospitals and blood banks together on one platform.
               </p>
               <p className="mt-3 text-muted-foreground">
-                Built with the guidance of emergency physicians, ambulance operators, and open-source contributors.
+                MediRoute is in active development. Ambulance dispatch is simulated for now, so in a real emergency call 112 or 108.
               </p>
             </motion.div>
             <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
               <div className="glass-strong rounded-3xl p-8 shadow-lg">
                 <div className="grid grid-cols-2 gap-6 text-center">
-                  {[
-                    { v: "2024", l: "Founded" },
-                    { v: "40+", l: "Partner hospitals" },
-                    { v: "12k+", l: "Emergencies handled" },
-                    { v: "4 cities", l: "Live coverage" },
-                  ].map((s) => (
-                    <div key={s.l}>
-                      <div className="font-display text-3xl font-bold gradient-text">{s.v}</div>
-                      <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{s.l}</div>
+                  {platformFacts.map((s) => (
+                    <div key={s.label}>
+                      <div className="font-display text-3xl font-bold gradient-text">{s.value}</div>
+                      <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{s.label}</div>
                     </div>
                   ))}
                 </div>

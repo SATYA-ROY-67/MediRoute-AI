@@ -23,6 +23,8 @@ const TriageSchema = z.object({
   recommended_hospital_type: z.string(),
   clinical_summary: z.string(),
   red_flags: z.array(z.string()).max(6).default([]),
+  // Which engine produced the result, so the page never credits Gemini for a rule-based score.
+  engine: z.enum(["gemini", "rules"]).default("gemini"),
 });
 
 export type TriageResult = z.infer<typeof TriageSchema>;
@@ -65,6 +67,7 @@ export const runAiTriage = createServerFn({ method: "POST" })
         recommended_hospital_type: score > 75 ? "Tertiary hospital with ICU" : "Multi-specialty hospital",
         clinical_summary: `Deterministic score ${score}/100 based on symptoms and vitals. Advise ${department} triage.`,
         red_flags: score > 75 ? ["High acuity — dispatch immediately"] : [],
+        engine: "rules",
       };
     };
 
@@ -116,9 +119,14 @@ Respond with JSON matching this exact schema:
       const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim() ?? "";
       const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
       const parsed = TriageSchema.parse(JSON.parse(cleaned));
-      return parsed;
+      return { ...parsed, engine: "gemini" };
     } catch (err) {
       console.error("[triage] parse/fetch failure", err);
       return fallback();
     }
   });
+
+/** Tells the admin dashboard whether AI triage has a Gemini key. Never returns the key itself. */
+export const getTriageEngine = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => ({ gemini: Boolean(process.env.GEMINI_API_KEY) }));

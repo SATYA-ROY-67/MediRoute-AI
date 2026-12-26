@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bed, Users, Activity, Siren } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { ResponseChart, CasesChart } from "@/components/dashboard/DashboardCharts";
+import { SosVolumeChart, CasesChart } from "@/components/dashboard/DashboardCharts";
 import { PageTransition } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/dashboard/hospital")({
   component: HospitalDashboard,
 });
 
-type Hospital = { id: string; name: string; city: string|null; icu_beds_free: number|null; icu_beds_total: number|null; general_beds_free: number|null; general_beds_total: number|null; doctors_on_duty: number|null; emergency_queue: number|null; rating: number|null; specialties: string[]|null };
+type Hospital = { id: string; name: string; city: string|null; icu_beds_free: number|null; icu_beds_total: number|null; general_beds_free: number|null; general_beds_total: number|null; doctors_on_duty: number|null; emergency_queue: number|null; rating: number|null; specialties: string[]|null; is_sample: boolean };
 type Incoming = { id: string; reason: string; priority: string; status: string; hospital_name: string|null; ambulance_code: string|null; eta_min: number|null; created_at: string };
 
 function HospitalDashboard() {
@@ -57,7 +57,7 @@ function HospitalDashboard() {
       <PageTransition>
         <header className="mb-8">
           <h1 className="font-display text-3xl font-bold tracking-tight">{hospital?.name ?? "Hospital"} Operations</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Live overview of emergency and inpatient flows.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{hospital?.is_sample ? "Sample data: beds, doctors and rating are not from this hospital." : "Live overview of emergency and inpatient flows."}</p>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -68,7 +68,7 @@ function HospitalDashboard() {
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <ResponseChart title="Door-to-doctor time" />
+          <SosVolumeChart />
           <CasesChart />
         </div>
 

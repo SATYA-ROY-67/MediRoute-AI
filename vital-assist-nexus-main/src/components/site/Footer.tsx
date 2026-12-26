@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Github, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
+import { Github, Twitter, Linkedin, Phone, MapPin } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
 export function Footer() {
@@ -9,7 +9,7 @@ export function Footer() {
         <div className="space-y-4">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
-            AI-powered emergency response, ambulance routing, and hospital coordination — built to save lives.
+            Emergency requests, triage and hospital coordination in one place.
           </p>
           <div className="flex gap-2">
             {[Github, Twitter, Linkedin].map((Icon, i) => (
@@ -50,7 +50,6 @@ export function Footer() {
           <h4 className="mb-3 text-sm font-semibold">Emergency Contact</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-destructive" /> 108 / 112</li>
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4" /> help@mediroute.ai</li>
             <li className="flex items-center gap-2"><MapPin className="h-4 w-4" /> India</li>
           </ul>
         </div>

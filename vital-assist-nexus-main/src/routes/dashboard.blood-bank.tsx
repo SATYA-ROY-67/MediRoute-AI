@@ -16,7 +16,7 @@ export const Route = createFileRoute("/dashboard/blood-bank")({
   component: BloodBankDashboard,
 });
 
-type Bank = { id: string; name: string; city: string|null; inventory: Record<string, { units: number; capacity: number }> | null; critical_requests: number|null };
+type Bank = { id: string; name: string; city: string|null; inventory: Record<string, { units: number; capacity: number }> | null; critical_requests: number|null; is_sample: boolean };
 type Req = { id: string; patient_name: string; blood_group: string; units_needed: number; urgency: string; hospital: string|null; created_at: string };
 
 const GROUPS = ["O+","O-","A+","A-","B+","B-","AB+","AB-"];
@@ -54,7 +54,7 @@ function BloodBankDashboard() {
       <PageTransition>
         <header className="mb-8">
           <h1 className="font-display text-3xl font-bold tracking-tight">{bank?.name ?? "Blood Bank"} Inventory</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Track stock and pending requests in real time.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{bank?.is_sample ? "Sample data: stock levels are not from this blood bank." : "Track stock and pending requests in real time."}</p>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

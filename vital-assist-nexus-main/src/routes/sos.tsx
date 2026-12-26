@@ -113,13 +113,13 @@ function SosPage() {
       });
       // notify user
       await supabase.from("notifications").insert({
-        user_id: user.id, title: "SOS dispatched",
-        body: `${amb.code} en route to ${nearest.name}. ETA ${initialEta} min.`, kind: "emergency", read: false,
+        user_id: user.id, title: "SOS simulation started",
+        body: `Simulated: ${amb.code} to ${nearest.name}, ETA ${initialEta} min. No real ambulance was sent.`, kind: "emergency", read: false,
       });
     }
     setStep("assess");
     setTimeout(() => setStep("dispatch"), 1500);
-    toast.success("Emergency dispatched");
+    toast.success("Simulation started. No real ambulance was sent.");
   };
 
   const endSim = async () => {
@@ -139,9 +139,17 @@ function SosPage() {
               <Link to="/dashboard/patient" className="inline-flex items-center gap-1 hover:text-foreground"><ArrowLeft className="h-3 w-3"/> Back to dashboard</Link>
             </div>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-tight">Emergency SOS</h1>
-            <p className="text-sm text-muted-foreground">AI-assisted triage, hospital routing and ambulance dispatch.</p>
+            <p className="text-sm text-muted-foreground">Emergency request and dispatch flow. Dispatch is simulated.</p>
           </div>
-          <Badge variant="outline" className="gap-1"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive"/> Live</Badge>
+          <Badge variant="outline" className="gap-1"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-destructive"/> Simulation</Badge>
+        </div>
+
+        <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 p-4">
+          <div className="text-sm">
+            <span className="font-semibold text-destructive">This is a simulation. No real ambulance is sent and your contacts are not alerted.</span>{" "}
+            In a real emergency, call 112 or 108.
+          </div>
+          <Button asChild variant="destructive" size="sm"><a href="tel:112"><Phone className="mr-2 h-4 w-4"/>Call 112</a></Button>
         </div>
 
         {step === "idle" && (
@@ -160,7 +168,7 @@ function SosPage() {
                   <div className="text-xs opacity-80">Tap to trigger</div>
                 </div>
               </motion.button>
-              <p className="mt-6 text-sm text-muted-foreground">One tap alerts the nearest hospital, dispatches an ambulance and notifies your emergency contacts.</p>
+              <p className="mt-6 text-sm text-muted-foreground">Tap to save an emergency request and walk through a simulated dispatch.</p>
             </Card>
             <div className="space-y-4">
               <Card className="p-5">
@@ -235,7 +243,7 @@ function SosPage() {
             <h2 className="mt-4 font-display text-xl font-bold">Running AI triage…</h2>
             <p className="text-sm text-muted-foreground">Analysing symptoms, vitals, hospital load and routing.</p>
             <div className="mx-auto mt-6 max-w-md space-y-3 text-left">
-              {["Analysing vitals","Matching hospital capacity","Computing shortest route","Notifying contacts"].map((l,i)=>(
+              {["Analysing vitals","Matching hospital capacity","Computing shortest route","Saving your request"].map((l,i)=>(
                 <motion.div key={l} initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} transition={{delay:i*0.3}} className="flex items-center gap-2 text-sm">
                   <CheckCircle2 className="h-4 w-4 text-success"/> {l}
                 </motion.div>
@@ -251,10 +259,10 @@ function SosPage() {
               <Ambulance className="h-10 w-10"/>
             </div>
             <h2 className="mt-4 font-display text-xl font-bold">Dispatching {amb.code}</h2>
-            <p className="text-sm text-muted-foreground">Driver confirmed. Establishing route…</p>
+            <p className="text-sm text-muted-foreground">Simulated dispatch in progress…</p>
             <div className="mx-auto mt-6 max-w-sm">
               <Progress value={progress}/>
-              <div className="mt-2 text-xs text-muted-foreground">{progress}% · handshake complete</div>
+              <div className="mt-2 text-xs text-muted-foreground">{progress}% · simulation</div>
             </div>
           </Card>
         )}
@@ -270,10 +278,10 @@ function SosPage() {
               <Card className="p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs text-muted-foreground">Ambulance en route</div>
+                    <div className="text-xs text-muted-foreground">Ambulance en route (simulated)</div>
                     <div className="font-display text-2xl font-bold">{eta.toFixed(1)} min</div>
                   </div>
-                  <Badge className="bg-success text-success-foreground">Live</Badge>
+                  <Badge className="bg-success text-success-foreground">Simulation</Badge>
                 </div>
                 <div className="mt-4 space-y-2 text-sm">
                   <Row icon={Ambulance} label={amb.code} value={amb.driver}/>
@@ -284,7 +292,7 @@ function SosPage() {
               <Card className="p-5">
                 <h3 className="font-semibold">Timeline</h3>
                 <ol className="mt-3 space-y-3 text-sm">
-                  {["SOS triggered","AI triage completed","Ambulance dispatched","Hospital notified","En route to patient"].map((t,i)=>(
+                  {["SOS triggered","AI triage completed","Ambulance dispatched (simulated)","Request on hospital dashboard","En route (simulated)"].map((t,i)=>(
                     <li key={t} className="flex items-start gap-3">
                       <div className={cn("mt-1 h-2 w-2 rounded-full", i<4 ? "bg-success" : "bg-primary animate-pulse")}/>
                       <div>{t}</div>

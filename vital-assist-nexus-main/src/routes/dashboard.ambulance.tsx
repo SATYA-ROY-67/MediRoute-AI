@@ -42,7 +42,7 @@ function AmbulanceDashboard() {
       <PageTransition>
         <header className="mb-8">
           <h1 className="font-display text-3xl font-bold tracking-tight">Fleet Command Center</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Live dispatches from patient SOS.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Requests from patient SOS. Dispatch is simulated for now.</p>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

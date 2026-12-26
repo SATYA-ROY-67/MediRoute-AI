@@ -24,13 +24,10 @@ export const Route = createFileRoute("/contact")({
 type ContactForm = { name: string; email: string; org: string; message: string };
 
 function ContactPage() {
-  const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm<ContactForm>();
-  const onSubmit = async (data: ContactForm) => {
-    // TODO: connect Spring Boot backend
-    await new Promise((r) => setTimeout(r, 800));
-    toast.success("Message sent — we'll get back within 24 hours.");
-    reset();
-    console.log("contact form", data);
+  const { register, handleSubmit, formState: { isSubmitting } } = useForm<ContactForm>();
+  const onSubmit = () => {
+    // No inbox is connected yet, so never tell the visitor that a message was sent.
+    toast.info("Messages aren't connected yet, so nothing was sent.");
   };
 
   return (
@@ -46,15 +43,15 @@ function ContactPage() {
               Let's build a safer city together.
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-              Hospitals, ambulance networks, blood banks and government bodies — reach out and we'll onboard you within two weeks.
+              Hospitals, ambulance teams and blood banks can sign up and request staff access. This contact form isn't connected yet.
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {[
-              { icon: Mail, title: "Email us", val: "hello@mediroute.ai", sub: "Response in 24h" },
+              { icon: Mail, title: "Messages", val: "Coming soon", sub: "Contact form not connected yet" },
               { icon: Phone, title: "Emergency line", val: "108 / 112", sub: "Nationwide, 24/7" },
-              { icon: MapPin, title: "Head office", val: "Bengaluru, India", sub: "Also in Delhi & Mumbai" },
+              { icon: MapPin, title: "Directory", val: "Ludhiana, Punjab", sub: "Sample data for now" },
             ].map((c) => (
               <Card key={c.title} className="p-5">
                 <div className="mb-3 inline-grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 text-primary">

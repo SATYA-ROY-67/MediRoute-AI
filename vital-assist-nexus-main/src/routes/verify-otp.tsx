@@ -14,7 +14,7 @@ export const Route = createFileRoute("/verify-otp")({
 function OtpPage() {
   const [otp, setOtp] = useState("");
   return (
-    <AuthShell title="Verify your identity" subtitle="Enter the 6-digit code we just sent to your email.">
+    <AuthShell title="Verify your identity" subtitle="We verify accounts with the link in your email, not a code.">
       <div className="space-y-6">
         <InputOTP maxLength={6} value={otp} onChange={setOtp}>
           <InputOTPGroup>
@@ -32,7 +32,7 @@ function OtpPage() {
         <Button
           size="lg"
           disabled={otp.length < 6}
-          onClick={() => toast.success("Verified (demo)")}
+          onClick={() => toast.info("Codes aren't used here. Open the link in your email to verify.")}
           className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
         >
           Verify <ArrowRight className="ml-2 h-4 w-4" />

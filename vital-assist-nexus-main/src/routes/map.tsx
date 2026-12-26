@@ -14,7 +14,7 @@ export const Route = createFileRoute("/map")({
   component: MapPage,
 });
 
-type Hospital = { id: string; name: string; icu_beds_free: number|null; emergency_queue: number|null };
+type Hospital = { id: string; name: string; icu_beds_free: number|null; emergency_queue: number|null; is_sample: boolean };
 type Bank = { id: string; name: string; city: string|null };
 type AmbReq = { id: string; assigned_ambulance: string|null; pickup: string|null; destination: string|null; status: string|null; eta_min: number|null };
 
@@ -27,7 +27,7 @@ function MapPage() {
 
   const load = async () => {
     const [{ data: h }, { data: b }, { data: a }] = await Promise.all([
-      supabase.from("hospitals").select("id,name,icu_beds_free,emergency_queue").limit(5),
+      supabase.from("hospitals").select("id,name,icu_beds_free,emergency_queue,is_sample").limit(5),
       supabase.from("blood_banks").select("id,name,city").limit(3),
       supabase.from("ambulance_requests").select("id,assigned_ambulance,pickup,destination,status,eta_min").in("status", ["dispatched","en-route"]).order("created_at", { ascending: false }).limit(6),
     ]);
@@ -61,7 +61,7 @@ function MapPage() {
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">
             <Card className="p-5">
-              <h3 className="font-display text-sm font-bold">MediRoute partner hospitals</h3>
+              <h3 className="font-display text-sm font-bold">MediRoute hospital directory</h3>
               {loading ? <Skeleton className="mt-3 h-24"/> : (
                 <div className="mt-3 space-y-2">
                   {hospitals.slice(0,4).map(h => (
@@ -70,7 +70,7 @@ function MapPage() {
                         <div className="text-sm font-semibold">{h.name}</div>
                         <div className="text-xs text-muted-foreground">{h.icu_beds_free ?? 0} ICU · Queue {h.emergency_queue ?? 0}</div>
                       </div>
-                      <Badge variant="secondary" className="text-[10px]"><Navigation className="mr-1 h-3 w-3"/>Live</Badge>
+                      <Badge variant="secondary" className="text-[10px]"><Navigation className="mr-1 h-3 w-3"/>{h.is_sample ? "Sample data" : "Live"}</Badge>
                     </div>
                   ))}
                 </div>

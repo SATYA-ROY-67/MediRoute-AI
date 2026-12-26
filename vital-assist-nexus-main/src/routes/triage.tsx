@@ -31,15 +31,15 @@ function TriagePage() {
   const { user } = useAuth();
   const nav = useNavigate();
   const triage = useServerFn(runAiTriage);
-  const [age, setAge] = useState(34);
+  const [age, setAge] = useState(30);
   const [gender, setGender] = useState("male");
-  const [hr, setHr] = useState(96);
-  const [bp, setBp] = useState("140/90");
-  const [temp, setTemp] = useState(38.4);
-  const [pain, setPain] = useState([7]);
-  const [duration, setDuration] = useState(45);
-  const [symptoms, setSymptoms] = useState<string[]>(["Chest pain"]);
-  const [history, setHistory] = useState("Hypertension");
+  const [hr, setHr] = useState(75);
+  const [bp, setBp] = useState("120/80");
+  const [temp, setTemp] = useState(37);
+  const [pain, setPain] = useState([0]);
+  const [duration, setDuration] = useState(0);
+  const [symptoms, setSymptoms] = useState<string[]>([]);
+  const [history, setHistory] = useState("");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<TriageResult | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -84,7 +84,7 @@ function TriagePage() {
               <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-primary text-primary-foreground"><Brain className="h-5 w-5"/></div>
               <div>
                 <h1 className="font-display text-3xl font-bold tracking-tight">AI Triage</h1>
-                <p className="text-sm text-muted-foreground">Clinical decision support powered by Google Gemini.</p>
+                <p className="text-sm text-muted-foreground">Decision support from symptoms and vitals. Not a diagnosis.</p>
               </div>
             </div>
           </div>
@@ -160,6 +160,7 @@ function TriagePage() {
               {result && (
                 <>
                   <p className="mt-4 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">{result.clinical_summary}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Scored by {result.engine === "gemini" ? "Google Gemini" : "built-in rules (Gemini not used)"}.</p>
                   <div className="mt-4 flex gap-2">
                     <Button asChild className="flex-1 bg-gradient-emergency"><Link to="/sos">Proceed to SOS</Link></Button>
                     <Button variant="outline" onClick={download} disabled={!savedId}><Download className="mr-2 h-4 w-4"/>PDF</Button>

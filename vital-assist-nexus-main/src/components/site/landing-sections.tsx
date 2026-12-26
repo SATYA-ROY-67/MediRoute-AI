@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import {
   Siren, Ambulance, Building2, Droplet, ShieldCheck, Brain, Map, Bell,
-  Clock, HeartPulse, Activity, ArrowRight, CheckCircle2, Star, Sparkles,
+  HeartPulse, Activity, ArrowRight, CheckCircle2, Sparkles, Users,
   MessageSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,9 +10,8 @@ import { Card } from "@/components/ui/card";
 import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { SectionHeading } from "@/components/common";
+import { platformFacts } from "@/constants/facts";
 
 export function Hero() {
   return (
@@ -37,8 +36,8 @@ export function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            MediRoute connects patients, ambulances, hospitals, and blood banks in real time.
-            AI-driven triage and routing that shaves precious minutes off every emergency.
+            MediRoute connects patients, hospitals, ambulances and blood banks in one place,
+            with SOS requests, symptom triage and nearby care search.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -51,7 +50,7 @@ export function Hero() {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-            {["HIPAA-ready", "24/7 dispatch AI", "Sub-second alerts", "Trusted by 40+ hospitals"].map((t) => (
+            {["Role-based access", "Encrypted connections", "Live dashboards", "Free for patients"].map((t) => (
               <div key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-success" /> {t}</div>
             ))}
           </div>
@@ -127,12 +126,12 @@ function HeroVisual() {
 }
 
 const features = [
-  { icon: Brain, title: "AI Triage Engine", desc: "Prioritizes cases by severity in milliseconds using medical NLP models." },
-  { icon: Map, title: "Smart Route Planning", desc: "Real-time GPS routing that adapts to traffic and hospital bed availability." },
-  { icon: Siren, title: "One-Tap SOS", desc: "Instantly notifies the nearest ambulance, hospital and family contacts." },
-  { icon: Building2, title: "Hospital Sync", desc: "Live bed, ICU, and specialist availability across every partner hospital." },
-  { icon: Droplet, title: "Blood Bank Network", desc: "Match rare blood groups with nearby banks in under 30 seconds." },
-  { icon: ShieldCheck, title: "End-to-End Encrypted", desc: "Compliance-ready architecture with granular role-based access control." },
+  { icon: Brain, title: "AI Triage Engine", desc: "Scores symptoms and vitals, then suggests a severity level and department. Not a diagnosis." },
+  { icon: Map, title: "Smart Route Planning", desc: "See Dijkstra's shortest-path algorithm work step by step on a sample hospital network." },
+  { icon: Siren, title: "One-Tap SOS", desc: "Save an emergency request with symptoms and location. Dispatch is a simulation for now." },
+  { icon: Building2, title: "Hospital Sync", desc: "A hospital dashboard for incoming cases, beds, ICU and specialties." },
+  { icon: Droplet, title: "Blood Bank Network", desc: "Raise blood requests by group and urgency, and track stock from the blood bank dashboard." },
+  { icon: ShieldCheck, title: "Protected Data", desc: "Encrypted connections, with database rules that limit each role to the data it needs." },
 ];
 
 export function Features() {
@@ -142,7 +141,7 @@ export function Features() {
         <SectionHeading
           eyebrow="Features"
           title="Built for the moments that matter most"
-          description="A complete operating system for emergency healthcare — from the patient's first tap to hospital handoff."
+          description="Tools for each side of an emergency, from the patient's first tap to the hospital dashboard."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
@@ -169,17 +168,11 @@ export function Features() {
 }
 
 export function Stats() {
-  const stats = [
-    { value: "3.1 min", label: "Avg. response time" },
-    { value: "42%", label: "Faster triage" },
-    { value: "40+", label: "Partner hospitals" },
-    { value: "99.98%", label: "Platform uptime" },
-  ];
   return (
     <section className="py-16">
       <div className="mx-auto max-w-7xl px-6">
         <div className="glass-strong grid grid-cols-2 gap-6 rounded-3xl p-8 shadow-lg md:grid-cols-4 md:p-10">
-          {stats.map((s, i) => (
+          {platformFacts.map((s, i) => (
             <motion.div
               key={s.label}
               initial={{ opacity: 0, y: 10 }}
@@ -188,7 +181,7 @@ export function Stats() {
               transition={{ delay: i * 0.08 }}
               className="text-center"
             >
-              <div className="font-display text-3xl font-bold gradient-text md:text-5xl">{s.value}</div>
+              <div className="font-display text-3xl font-bold gradient-text md:text-4xl lg:text-5xl">{s.value}</div>
               <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground md:text-sm">{s.label}</div>
             </motion.div>
           ))}
@@ -200,15 +193,15 @@ export function Stats() {
 
 export function HowItWorks() {
   const steps = [
-    { icon: Siren, title: "Tap SOS", desc: "Patient or bystander taps the SOS button; location and vitals are shared instantly." },
-    { icon: Brain, title: "AI Triage", desc: "Our engine determines severity, required specialty, and best-fit destination." },
-    { icon: Ambulance, title: "Smart Dispatch", desc: "Nearest ambulance is dispatched on the fastest live-traffic route." },
-    { icon: Building2, title: "Hospital Ready", desc: "Hospital pre-warned with case details, ETA and reserved bed on arrival." },
+    { icon: Siren, title: "Tap SOS", desc: "A signed-in patient taps SOS, then picks the severity and symptoms." },
+    { icon: Brain, title: "AI Triage", desc: "The triage tool suggests a severity level and the right department." },
+    { icon: Ambulance, title: "Dispatch", desc: "The request appears on the ambulance dashboard. Dispatch is simulated today." },
+    { icon: Building2, title: "Hospital Ready", desc: "Hospital staff see the incoming case and its severity on their dashboard." },
   ];
   return (
     <section className="py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="How it works" title="From emergency to treatment in four steps" />
+        <SectionHeading eyebrow="How it works" title="From SOS to hospital in four steps" />
         <div className="relative grid gap-6 md:grid-cols-4">
           <div className="pointer-events-none absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-border to-transparent md:block" />
           {steps.map((s, i) => (
@@ -234,16 +227,16 @@ export function HowItWorks() {
   );
 }
 
-export function Testimonials() {
+export function Audience() {
   const items = [
-    { name: "Dr. R. Sharma", role: "Head of Emergency, AIIMS", text: "MediRoute cut our door-to-doctor time by 41%. It's become part of our daily protocol." },
-    { name: "Priya M.", role: "Ambulance Fleet Manager", text: "Dispatch is nearly hands-free now. The AI routes as well as my most senior operator." },
-    { name: "Rohan K.", role: "Patient family", text: "The SOS button reached the hospital before we did. I don't know what would have happened otherwise." },
+    { icon: HeartPulse, name: "Patients", role: "Patient dashboard", text: "Keep medical records, appointments and emergency contacts together, and raise an SOS request." },
+    { icon: Ambulance, name: "Ambulance teams", role: "Ambulance dashboard", text: "See active requests with pickup, destination and status in one list." },
+    { icon: Building2, name: "Hospitals and blood banks", role: "Staff dashboards", text: "Follow incoming cases, bed capacity, blood stock and open blood requests." },
   ];
   return (
     <section className="py-24">
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="Trusted by teams" title="Loved by clinicians, dispatchers, and families" />
+        <SectionHeading eyebrow="Who it's for" title="Built for patients, dispatchers and hospitals" />
         <div className="grid gap-6 md:grid-cols-3">
           {items.map((t, i) => (
             <motion.div key={t.name}
@@ -253,13 +246,11 @@ export function Testimonials() {
               transition={{ delay: i * 0.08 }}
             >
               <Card className="h-full p-6">
-                <div className="mb-3 flex gap-0.5 text-warning">
-                  {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-                </div>
-                <p className="text-sm leading-relaxed">"{t.text}"</p>
+                <div className="mb-3 text-primary"><Users className="h-4 w-4" /></div>
+                <p className="text-sm leading-relaxed">{t.text}</p>
                 <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
                   <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-primary text-xs font-bold text-primary-foreground">
-                    {t.name.split(" ").map((n) => n[0]).join("")}
+                    <t.icon className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-sm font-semibold">{t.name}</div>
@@ -277,11 +268,12 @@ export function Testimonials() {
 
 export function FAQ() {
   const items = [
-    { q: "Is MediRoute available across India?", a: "We're onboarding hospitals city-by-city. Currently live in Delhi-NCR, Bengaluru, Mumbai, and Hyderabad with rapid expansion." },
-    { q: "Does the ambulance dispatch really run on AI?", a: "Yes. Our routing engine combines live traffic, hospital load, patient severity, and specialty matching in a single optimization loop." },
-    { q: "How is patient data protected?", a: "End-to-end encryption, role-based access, audit logging, and full compliance with Indian DPDP Act and HIPAA-aligned practices." },
-    { q: "Can hospitals integrate with existing EMRs?", a: "Yes — we ship REST APIs and HL7/FHIR adapters. Full documentation is provided to partner IT teams." },
-    { q: "Is there a cost for patients?", a: "No. Patients use MediRoute completely free. We partner with hospitals and government bodies on the operations side." },
+    { q: "Does MediRoute send a real ambulance?", a: "Not yet. The SOS flow is a simulation while MediRoute is in development. In a real emergency, call 112 or 108." },
+    { q: "Is MediRoute available across India?", a: "Nearby Care finds hospitals, clinics and blood banks across India using OpenStreetMap. The hospital directory inside the app currently holds sample data for Ludhiana." },
+    { q: "How does triage work?", a: "It scores the symptoms and vitals you enter, then suggests a severity level and department. It supports decisions and does not replace a doctor." },
+    { q: "How is patient data protected?", a: "Connections are encrypted, and database access rules limit each role to the data it needs." },
+    { q: "Can I sign up as a hospital, ambulance or blood bank?", a: "Yes. Choose your role at sign-up. You start with patient access until an admin approves your request." },
+    { q: "Is there a cost for patients?", a: "No. Patients can use MediRoute for free." },
   ];
   return (
     <section className="py-24">
@@ -313,27 +305,27 @@ export function ContactCTA() {
                 <MessageSquare className="h-3.5 w-3.5" /> Talk to us
               </div>
               <h2 className="font-display text-3xl font-bold leading-tight md:text-4xl">
-                Partner your hospital or fleet with MediRoute
+                Bring your hospital or fleet to MediRoute
               </h2>
               <p className="mt-3 text-sm opacity-90 md:text-base">
-                We onboard hospitals, ambulance networks, and blood banks in under 2 weeks. Get a personalized demo.
+                Hospitals, ambulance teams and blood banks can create an account and request staff access.
               </p>
               <div className="mt-6 space-y-2 text-sm opacity-90">
-                <div className="flex items-center gap-2"><Clock className="h-4 w-4" /> Response within 24 hours</div>
-                <div className="flex items-center gap-2"><Activity className="h-4 w-4" /> Live pilot in your city</div>
-                <div className="flex items-center gap-2"><Bell className="h-4 w-4" /> Dedicated integration support</div>
+                <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Staff access is approved by an admin</div>
+                <div className="flex items-center gap-2"><Activity className="h-4 w-4" /> A dashboard for each role</div>
+                <div className="flex items-center gap-2"><Bell className="h-4 w-4" /> In-app notifications</div>
               </div>
             </div>
             <div className="glass-strong space-y-3 rounded-2xl p-6 text-foreground">
-              <div className="grid grid-cols-2 gap-3">
-                <Input placeholder="First name" />
-                <Input placeholder="Last name" />
-              </div>
-              <Input type="email" placeholder="Work email" />
-              <Input placeholder="Organization" />
-              <Textarea placeholder="How can we help?" rows={3} />
-              <Button className="w-full bg-gradient-primary text-primary-foreground hover:opacity-95">
-                Request a demo <ArrowRight className="ml-2 h-4 w-4" />
+              <h3 className="font-display text-lg font-bold">Request staff access</h3>
+              <p className="text-sm text-muted-foreground">
+                Create an account and choose Hospital, Ambulance or Blood Bank. Your request goes to an admin for approval.
+              </p>
+              <Button asChild className="w-full bg-gradient-primary text-primary-foreground hover:opacity-95">
+                <Link to="/signup">Create an account <ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full">
+                <Link to="/nearby">Find care near you</Link>
               </Button>
             </div>
           </div>

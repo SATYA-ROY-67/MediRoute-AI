@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { HeartPulse, Calendar, FileText, Siren, MapPin, Phone, Activity, Droplet, Weight, Ruler } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { ResponseChart } from "@/components/dashboard/DashboardCharts";
+import { VitalsChart } from "@/components/dashboard/DashboardCharts";
 import { PageTransition } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ function PatientDashboard() {
                 <Fact icon={MapPin} label="Address" value={profile?.address ?? "—"} />
               </div>
             </Card>
-            <ResponseChart title="Weekly vitals trend" />
+            <VitalsChart />
           </div>
           <Card className="p-5">
             <div className="flex items-center justify-between">

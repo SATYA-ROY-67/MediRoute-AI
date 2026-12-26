@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import {
-  Hero, Features, Stats, HowItWorks, Testimonials, FAQ, ContactCTA,
+  Hero, Features, Stats, HowItWorks, Audience, FAQ, ContactCTA,
 } from "@/components/site/landing-sections";
 
 export const Route = createFileRoute("/")({
@@ -18,7 +18,7 @@ function LandingPage() {
         <Stats />
         <Features />
         <HowItWorks />
-        <Testimonials />
+        <Audience />
         <FAQ />
         <ContactCTA />
       </main>
