@@ -1,5 +1,6 @@
+import { contact } from "@/constants/contact";
 import { Link } from "@tanstack/react-router";
-import { Github, Twitter, Linkedin, Phone, MapPin } from "lucide-react";
+import { Github, Twitter, Linkedin, Mail, Phone, MapPin } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 
 export function Footer() {
@@ -11,6 +12,9 @@ export function Footer() {
           <p className="max-w-xs text-sm text-muted-foreground">
             Emergency requests, triage and hospital coordination in one place.
           </p>
+          <a href={`mailto:${contact.email}`} className="mt-3 inline-flex items-center gap-2 break-all text-sm text-muted-foreground hover:text-foreground">
+            <Mail className="h-4 w-4 shrink-0" /> {contact.email}
+          </a>
           <div className="flex gap-2">
             {[Github, Twitter, Linkedin].map((Icon, i) => (
               <a

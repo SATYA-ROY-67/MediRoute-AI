@@ -14,6 +14,7 @@ import { fmtRelative } from "@/lib/db-helpers";
 import { useServerFn } from "@tanstack/react-start";
 import { getTriageEngine } from "@/lib/triage.functions";
 import { RoleRequestsPanel } from "@/components/admin/RoleRequestsPanel";
+import { ContactMessagesPanel } from "@/components/admin/ContactMessagesPanel";
 
 export const Route = createFileRoute("/dashboard/admin")({
   head: () => ({ meta: [{ title: "Admin Dashboard — MediRoute" }] }),
@@ -93,6 +94,7 @@ function AdminDashboard() {
         </div>
 
         <RoleRequestsPanel />
+        <ContactMessagesPanel />
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <SosVolumeChart />
