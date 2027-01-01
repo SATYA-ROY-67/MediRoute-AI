@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { LiquidGlassNav } from "@/components/ui/liquid-glass-nav";
 import { siteNav } from "@/constants/nav";
 import { useAuth, roleHome } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -42,20 +43,7 @@ export function Navbar({ overDarkHero = false }: { overDarkHero?: boolean }) {
           )}
         >
           <Logo />
-          <nav className="hidden items-center gap-1 md:flex">
-            {siteNav.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                activeProps={{ className: "text-foreground bg-muted/60" }}
-                inactiveProps={{ className: "text-muted-foreground" }}
-                activeOptions={{ exact: true }}
-                className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:text-foreground hover:bg-muted/60"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <LiquidGlassNav items={siteNav} className="hidden lg:flex" />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             {user ? (
@@ -85,7 +73,7 @@ export function Navbar({ overDarkHero = false }: { overDarkHero?: boolean }) {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="lg:hidden"
               onClick={() => setOpen((o) => !o)}
               aria-label="Menu"
             >
@@ -100,7 +88,7 @@ export function Navbar({ overDarkHero = false }: { overDarkHero?: boolean }) {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="glass-strong mt-2 overflow-hidden rounded-2xl p-3 md:hidden"
+              className="glass-strong mt-2 overflow-hidden rounded-2xl p-3 lg:hidden"
             >
               <div className="flex flex-col gap-1">
                 {siteNav.map((item) => (
