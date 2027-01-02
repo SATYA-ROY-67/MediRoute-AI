@@ -12,14 +12,27 @@ const otherNumbers = [
 export function EmergencySphere() {
   return (
     <ClosingTiles
-      title="In an emergency, call now"
+      tone="page"
+      // The same background as the section below, upside down, so the two meet without a line.
+      backdrop={
+        <div aria-hidden="true" className="absolute inset-0 -scale-y-100">
+          <div className="absolute inset-0 bg-hero" />
+          <div className="absolute inset-0 grid-bg" />
+        </div>
+      }
+      title={
+        <>
+          In an emergency, <br />
+          <span className="gradient-text">call now.</span>
+        </>
+      }
       ctaLabel="Call 112"
       ctaSub="India’s emergency number"
       href="tel:112"
       tiles={emergencyTiles}
       rows={13}
       avatar={
-        <span className="grid size-full place-items-center bg-gradient-emergency text-white">
+        <span className="grid size-full place-items-center bg-white text-emergency">
           <PhoneCall className="size-[42%]" />
         </span>
       }
@@ -29,9 +42,9 @@ export function EmergencySphere() {
           <a
             key={n.number}
             href={`tel:${n.number}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-black/70 px-4 text-sm text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-foreground shadow-sm transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span className="font-bold">{n.number}</span> {n.label}
           </a>
         ))}

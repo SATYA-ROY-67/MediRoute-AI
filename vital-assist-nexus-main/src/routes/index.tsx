@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
-      <Navbar overDarkHero />
+      <Navbar solid />
       <main>
         <EmergencySphere />
         <Hero />

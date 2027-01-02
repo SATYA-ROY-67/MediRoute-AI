@@ -10,7 +10,14 @@ import { siteNav } from "@/constants/nav";
 import { useAuth, roleHome } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export function Navbar({ overDarkHero = false }: { overDarkHero?: boolean }) {
+export function Navbar({
+  overDarkHero = false,
+  solid = false,
+}: {
+  overDarkHero?: boolean;
+  /** Keep the glass bar from the start, for pages with pictures behind it. */
+  solid?: boolean;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The home page opens on a dark full-height screen, so the bar uses the dark theme until it is passed.
@@ -39,7 +46,7 @@ export function Navbar({ overDarkHero = false }: { overDarkHero?: boolean }) {
         <div
           className={cn(
             "flex items-center justify-between rounded-2xl px-4 py-2.5 transition-all",
-            scrolled || overDark ? "glass-strong shadow-md" : "bg-transparent",
+            scrolled || overDark || solid ? "glass-strong shadow-md" : "bg-transparent",
           )}
         >
           <Logo />

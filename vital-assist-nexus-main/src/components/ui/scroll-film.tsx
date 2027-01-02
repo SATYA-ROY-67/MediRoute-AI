@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
  * Adapted from the "Arrival Palace Scroll" component: same pacing curve, whole-frame seeking
  * and hand-over to the dark page below. Sound was removed, and the film only starts loading
  * when the section is close to the screen.
+ *
+ * Phones don't get the video at all. Their browsers are slow at jumping around inside one, so
+ * they get a tall version of the film as separate pictures, drawn on a canvas.
  */
 
 type Range = readonly [number, number];
@@ -28,6 +31,8 @@ type Props = {
   large: string;
   small: string;
   poster: string;
+  /** The tall film for phones: one picture per frame, evenly spaced from start to end. */
+  frames: readonly string[];
   /** What the film shows, for screen readers. */
   label: string;
   /** Frames a second in the film. */
@@ -75,6 +80,46 @@ function makeCurve(points: readonly Range[]) {
   };
 }
 
+const PHONE = "(max-width: 767px)";
+
+/**
+ * Loads the pictures in rounds: every 8th one first, then the ones in between. The whole film
+ * can be scrolled after the first round and only gets smoother from there.
+ */
+function loadFrames(urls: readonly string[]) {
+  const images: (HTMLImageElement | undefined)[] = new Array(urls.length);
+  const order: number[] = [];
+  for (const gap of [8, 4, 2, 1])
+    for (let i = 0; i < urls.length; i += gap) if (!order.includes(i)) order.push(i);
+  let stopped = false;
+  const next = async (): Promise<void> => {
+    const i = order.shift();
+    if (stopped || i === undefined) return;
+    const img = new Image();
+    img.src = urls[i];
+    try {
+      await img.decode();
+      images[i] = img;
+    } catch {
+      // A missing picture is skipped; the nearest one is shown instead.
+    }
+    return next();
+  };
+  for (let i = 0; i < 6; i++) void next();
+  return {
+    nearest(i: number) {
+      for (let d = 0; d < images.length; d++) {
+        const img = images[i - d] ?? images[i + d];
+        if (img) return img;
+      }
+      return undefined;
+    },
+    stop() {
+      stopped = true;
+    },
+  };
+}
+
 // An s-curve in steps, so the film melts into the page colour without a visible edge.
 const fadeOut = `linear-gradient(to bottom, ${Array.from({ length: 13 }, (_, i) => {
   const t = i / 12;
@@ -88,19 +133,30 @@ const wash = (to: string, strength: number, reach: number) =>
   }).join(", ")})`;
 const washes = [wash("to bottom", 0.4, 34), wash("to top", 0.7, 50), wash("to right", 0.5, 55)];
 
-export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }: Props) {
+export function ScrollFilm({ large, small, poster, frames, label, fps, travel, scenes }: Props) {
   // Read after the first render, so the server's HTML and the browser's always match.
   const [calm, setCalm] = useState(false);
+  const [phone, setPhone] = useState(false);
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => setCalm(query.matches);
+    const narrow = matchMedia(PHONE);
+    const read = () => {
+      setCalm(query.matches);
+      setPhone(narrow.matches);
+    };
     read();
     query.addEventListener("change", read);
-    return () => query.removeEventListener("change", read);
+    narrow.addEventListener("change", read);
+    return () => {
+      query.removeEventListener("change", read);
+      narrow.removeEventListener("change", read);
+    };
   }, []);
   const track = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
   const dusk = useRef<HTMLDivElement>(null);
   const parts = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -108,7 +164,9 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
     const el = track.current;
     const box = frame.current;
     const v = video.current;
-    if (calm || !el || !box || !v) return;
+    const cv = canvas.current;
+    const pic = picture.current;
+    if (calm || !el || !box || !v || !cv || !pic) return;
 
     const filmTime = makeCurve(travel);
     const filmEnd = travel[travel.length - 1][0];
@@ -119,7 +177,29 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
     let zoom = 0;
     let last = 0;
 
-    // Phones only fetch and show a video once it has been started, so start it muted and stop it.
+    // Phone film: draw the picture that belongs to this moment, filling the screen.
+    const ctx = phone ? cv.getContext("2d", { alpha: false }) : null;
+    let film: ReturnType<typeof loadFrames> | undefined;
+    let drawn: HTMLImageElement | undefined;
+    const draw = (share: number) => {
+      const img = film?.nearest(Math.round(share * (frames.length - 1)));
+      if (!ctx || !img) return;
+      const density = Math.min(devicePixelRatio || 1, 2);
+      const w = Math.round(cv.clientWidth * density);
+      const h = Math.round(cv.clientHeight * density);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      } else if (img === drawn) return;
+      const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const iw = img.naturalWidth * fit;
+      const ih = img.naturalHeight * fit;
+      ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      drawn = img;
+      cv.style.opacity = "1";
+    };
+
+    // Tablets only fetch and show a video once it has been started, so start it muted and stop it.
     let awake = false;
     const wake = () => {
       if (awake || !v.src) return;
@@ -145,6 +225,10 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
     const load = async () => {
       if (asked) return;
       asked = true;
+      if (phone) {
+        film = loadFrames(frames);
+        return;
+      }
       const url = matchMedia("(min-width: 1000px)").matches ? large : small;
       try {
         const res = await fetch(url, { signal: stop.signal });
@@ -174,14 +258,16 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
       if (Math.abs(goal - now) < 0.0004) now = goal;
 
       // Ask for the middle of a whole frame, and never while the last seek is still running.
-      const wanted = Math.min((Math.floor(filmTime(now) * fps) + 0.5) / fps, halt);
-      if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - wanted) > 0.5 / fps)
+      const moment = filmTime(now);
+      const wanted = Math.min((Math.floor(moment * fps) + 0.5) / fps, halt);
+      if (phone) draw(clamp(moment / halt));
+      else if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - wanted) > 0.5 / fps)
         v.currentTime = wanted;
 
       // After the last frame the picture keeps coming a little closer.
       const zoomGoal = clamp((-rect.top - filmEnd * range) / ((1 - filmEnd) * range + high));
       zoom += (zoomGoal - zoom) * follow;
-      v.style.transform = `scale(${(1 + 0.055 * zoom).toFixed(4)})`;
+      pic.style.transform = `scale(${(1 + 0.055 * zoom).toFixed(4)})`;
 
       let shade = 0;
       scenes.forEach((s, i) => {
@@ -195,7 +281,7 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
         part.style.visibility = seen < 0.01 ? "hidden" : "visible";
         if (s.enter) shade = Math.max(shade, seen);
       });
-      if (dusk.current) dusk.current.style.opacity = (shade * 0.34).toFixed(3);
+      if (dusk.current) dusk.current.style.opacity = (shade * (phone ? 0.5 : 0.34)).toFixed(3);
     };
 
     const near = new IntersectionObserver(([e]) => e.isIntersecting && void load(), {
@@ -218,6 +304,8 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
       running = false;
       cancelAnimationFrame(raf);
       stop.abort();
+      film?.stop();
+      cv.style.opacity = "0";
       if (blobUrl) {
         v.removeAttribute("src");
         v.load();
@@ -228,21 +316,40 @@ export function ScrollFilm({ large, small, poster, label, fps, travel, scenes }:
       window.removeEventListener("touchend", wake);
       window.removeEventListener("pointerup", wake);
     };
-  }, [calm, fps, large, scenes, small, travel]);
+  }, [calm, fps, frames, large, phone, scenes, small, travel]);
 
   return (
-    <div ref={track} className="relative isolate h-[430svh] motion-reduce:h-svh! md:h-[560svh]">
-      <div ref={frame} className="sticky top-0 h-svh w-full overflow-hidden">
-        <video
-          ref={video}
-          poster={poster}
-          preload="none"
-          muted
-          playsInline
-          disablePictureInPicture
-          aria-label={label}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+    <div ref={track} className="relative isolate h-[380svh] motion-reduce:h-svh! md:h-[560svh]">
+      <div ref={frame} className="sticky top-0 h-lvh w-full overflow-hidden md:h-svh">
+        {/* The first picture sits underneath until the film is ready. */}
+        <div ref={picture} className="absolute inset-0">
+          <picture>
+            <source media={PHONE} srcSet={frames[0]} />
+            <img
+              src={poster}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </picture>
+          <video
+            ref={video}
+            preload="none"
+            muted
+            playsInline
+            disablePictureInPicture
+            aria-hidden="true"
+            tabIndex={-1}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover max-md:hidden"
+          />
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={label}
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+          />
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-0"

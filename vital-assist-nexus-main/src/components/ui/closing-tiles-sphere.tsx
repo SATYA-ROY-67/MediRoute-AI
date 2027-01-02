@@ -9,6 +9,7 @@
  *
  * Adapted for MediRoute: emergency photos and project fonts, icon/children props,
  * a larger preview image, and the animation pauses when the section is off screen.
+ * The "page" tone uses the site's own background, text and emergency colours.
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -21,7 +22,11 @@ export type ClosingTile = {
 };
 
 export type ClosingTilesProps = {
-  title?: string;
+  title?: ReactNode;
+  /** "dark" is the original black scene, "page" follows the site's theme. */
+  tone?: "dark" | "page";
+  /** Drawn behind the tiles. */
+  backdrop?: ReactNode;
   ctaLabel?: string;
   ctaSub?: string;
   href?: string;
@@ -211,12 +216,22 @@ transition:background-color .28s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-b
 @property --a{syntax:"<color>";inherits:true;initial-value:#fff}
 @property --b{syntax:"<color>";inherits:true;initial-value:#f3f4f7}
 .ct-tile{position:absolute;overflow:hidden;border-radius:6px;background:#111;backface-visibility:hidden;will-change:transform,opacity}
+.ct-page .ct-btn{--a:transparent;--b:transparent;background:var(--gradient-emergency);box-shadow:var(--shadow-emergency),inset 0 1px #ffffff4d}
+.ct-page .ct-btn:after{box-shadow:none}
+.ct-page .ct-btn:hover{filter:brightness(1.06)}
+.ct-page .ct-btn:focus-visible{outline-color:var(--foreground)}
+.ct-page .ct-btn .ct-av{border:0}
+.ct-page .ct-btn .ct-lab,.ct-page .ct-btn .ct-sub{color:#fff}
+.ct-page .ct-tile{border-radius:14px;background:var(--muted);box-shadow:0 10px 28px -12px oklch(.35 .12 262/.35)}
+.ct-page .ct-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,oklch(.62 .19 258/.3),oklch(.72 .135 190/.14));pointer-events:none}
 .ct-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 @keyframes ct-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 `;
 
 export function ClosingTiles({
   title = "Let’s build yours",
+  tone = "dark",
+  backdrop,
   ctaLabel = "Book a call",
   ctaSub = "One call, a clear next step",
   href = "#",
@@ -385,7 +400,7 @@ export function ClosingTiles({
   useEffect(() => {
     const el = btnRef.current,
       cv = fxRef.current;
-    if (!el || !cv) return;
+    if (!el) return;
     const enter = () => (live.current.hot = true);
     const leave = () => (live.current.hot = false);
     el.addEventListener("pointerenter", enter);
@@ -398,7 +413,7 @@ export function ClosingTiles({
       el.removeEventListener("focus", enter);
       el.removeEventListener("blur", leave);
     };
-    if (matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return off;
+    if (!cv || matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return off;
     const gl = cv.getContext("webgl", { antialias: false, depth: false, alpha: false });
     if (!gl) return off;
     const sh = (type: number, src: string) => {
@@ -519,10 +534,11 @@ export function ClosingTiles({
   return (
     <section
       ref={rootRef}
-      className={`relative flex min-h-[560px] w-full items-center justify-center overflow-hidden px-5 text-white ${className}`}
-      style={{ height, background }}
+      className={`relative flex min-h-[560px] w-full items-center justify-center overflow-hidden px-5 ${tone === "page" ? "ct-page text-foreground" : "text-white"} ${className}`}
+      style={{ height, background: tone === "page" ? undefined : background }}
     >
       <style>{CSS}</style>
+      {backdrop}
 
       <div
         ref={fieldRef}
@@ -531,6 +547,9 @@ export function ClosingTiles({
           perspective: lay ? `${lay.F}px` : undefined,
           opacity: lay ? 1 : 0,
           zIndex: focused ? 4 : 1,
+          // Let the lowest photos fade into the next section instead of being cut off.
+          maskImage:
+            tone === "page" ? "linear-gradient(to bottom, #000 72%, transparent 99%)" : undefined,
         }}
         aria-hidden="true"
       >
@@ -606,7 +625,13 @@ export function ClosingTiles({
         className="relative z-[3] flex flex-col items-center gap-6 text-center transition-opacity duration-300"
         style={{ opacity: focused ? 0 : 1, pointerEvents: focused ? "none" : undefined }}
       >
-        <h2 className="m-0 font-display text-[clamp(26px,calc(1.4vw+18px),40px)] font-bold leading-[1.2] tracking-[-0.02em] text-white">
+        <h2
+          className={
+            tone === "page"
+              ? "m-0 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl"
+              : "m-0 font-display text-[clamp(26px,calc(1.4vw+18px),40px)] font-bold leading-[1.2] tracking-[-0.02em] text-white"
+          }
+        >
           {title}
         </h2>
         <a
@@ -620,7 +645,7 @@ export function ClosingTiles({
           }}
           className="ct-btn relative isolate inline-flex items-center overflow-hidden rounded-full no-underline"
         >
-          <canvas ref={fxRef} className="ct-fx" aria-hidden="true" />
+          {tone === "dark" && <canvas ref={fxRef} className="ct-fx" aria-hidden="true" />}
           <span
             className="ct-av grid flex-none place-items-center overflow-hidden rounded-full"
             aria-hidden="true"

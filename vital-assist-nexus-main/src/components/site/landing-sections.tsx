@@ -41,7 +41,7 @@ export function Hero() {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg" className="h-12 bg-gradient-primary px-7 text-base font-semibold text-primary-foreground shadow-glow hover:opacity-95">
+            <Button asChild size="lg" className="relative z-10 h-12 bg-gradient-primary px-7 text-base font-semibold text-primary-foreground shadow-glow hover:opacity-95">
               <Link to="/signup">
                 Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
@@ -77,8 +77,8 @@ function HeroVisual() {
   const nodes = [
     { icon: HeartPulse, label: "Patient", pos: "left-4 top-4 sm:left-10 sm:top-10", tone: "from-destructive to-destructive/70" },
     { icon: Ambulance,  label: "Ambulance", pos: "right-4 top-14 sm:right-16 sm:top-24", tone: "from-primary to-primary-glow" },
-    { icon: Building2,  label: "Hospital", pos: "right-10 bottom-6 sm:right-24 sm:bottom-16", tone: "from-accent to-primary" },
-    { icon: Droplet,    label: "Blood Bank", pos: "left-6 bottom-8 sm:left-20 sm:bottom-20", tone: "from-destructive to-accent" },
+    { icon: Building2,  label: "Hospital", pos: "right-3 bottom-6 sm:right-24 sm:bottom-16", tone: "from-accent to-primary" },
+    { icon: Droplet,    label: "Blood Bank", pos: "left-3 bottom-6 sm:left-20 sm:bottom-20", tone: "from-destructive to-accent" },
   ];
   return (
     <motion.div
@@ -110,7 +110,7 @@ function HeroVisual() {
           className={`absolute ${n.pos} animate-float`}
           style={{ animationDelay: `${i * 0.4}s` }}
         >
-          <div className="glass-strong flex items-center gap-2.5 rounded-2xl px-4 py-3 shadow-md">
+          <div className="glass-strong flex items-center gap-2.5 rounded-2xl px-3 py-3 shadow-md sm:px-4">
             <div className={`grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br ${n.tone} text-primary-foreground`}>
               <n.icon className="h-4.5 w-4.5" />
             </div>

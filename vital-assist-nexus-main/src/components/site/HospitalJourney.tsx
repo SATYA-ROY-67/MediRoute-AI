@@ -10,6 +10,17 @@ import emergency from "@/assets/journey/emergency.webp";
 import care from "@/assets/journey/care.webp";
 import bloodBank from "@/assets/journey/blood-bank.webp";
 
+// The phone film, 000.webp to 119.webp, in order.
+const phoneFrames = Object.entries(
+  import.meta.glob<string>("../../assets/journey/phone/*.webp", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, url]) => url);
+
 // The hospital in the film is a 3D illustration made for MediRoute, not a real place.
 
 const TRAVEL = [
@@ -156,6 +167,7 @@ export function HospitalJourney() {
           large={filmLarge}
           small={filmSmall}
           poster={poster}
+          frames={phoneFrames}
           fps={24}
           travel={TRAVEL}
           scenes={SCENES}
