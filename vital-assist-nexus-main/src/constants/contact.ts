@@ -2,6 +2,8 @@
 export const contact = {
   email: "mediroute.support@gmail.com",
   location: "Ludhiana, Punjab",
+  // Latitude and longitude, for the globe.
+  coordinates: [30.901, 75.857] as [number, number],
 };
 
 export const contactTopics = [
